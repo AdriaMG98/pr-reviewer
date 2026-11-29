@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// `gh` de mentira para la demo y las pruebas: responde con las PR de $FALSO_GH_DATOS y anota en $FALSO_GH_LOG
+// cada acción que en GitHub escribiría algo (comentar, fusionar). No toca la red.
+import fs from 'node:fs';
+
+const datos = JSON.parse(fs.readFileSync(process.env.FALSO_GH_DATOS, 'utf8'));
+const a = process.argv.slice(2);
+const val = (k) => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : undefined; };
+const anotar = (linea) => fs.appendFileSync(process.env.FALSO_GH_LOG, `${linea}\n`);
+const elegir = (o, campos) => Object.fromEntries(String(campos).split(',').map((c) => [c, o[c]]));
+const prs = (repo) => datos.prs[repo] ?? [];
+const salir = (msg) => { process.stderr.write(`${msg}\n`); process.exit(1); };
+
+if (a[0] === 'api' && a[1] === 'user') { console.log(datos.login); process.exit(0); }
+if (a[0] === 'api' && a[1] === '--paginate') {
+  const m = /^repos\/([^/]+\/[^/]+)\/dependabot\/alerts/.exec(a[2] ?? '');
+  if (!m) salir(`falso gh: api no simulada: ${a[2]}`);
+  console.log(JSON.stringify(datos.alertas?.[m[1]] ?? []));
+  process.exit(0);
+}
+if (a[0] === 'pr') {
+  const repo = val('--repo');
+  if (a[1] === 'list') { console.log(JSON.stringify(prs(repo).filter((p) => p.state === 'OPEN').map((p) => elegir(p, val('--json'))))); process.exit(0); }
+  const p = prs(repo).find((x) => x.number === Number(a[2]));
+  if (!p) salir(`falso gh: no existe la PR ${repo}#${a[2]}`);
+  if (a[1] === 'view') { console.log(JSON.stringify(elegir(p, val('--json')))); process.exit(0); }
+  if (a[1] === 'comment') {
+    const cuerpo = fs.readFileSync(val('--body-file'), 'utf8');
+    anotar(`COMENTARIO ${repo}#${p.number}: ${cuerpo.split('\n')[1]}`);
+    // Como en GitHub: el comentario queda en la PR, con su autor, y la siguiente pasada lo ve.
+    p.comments = [...(p.comments ?? []), { author: { login: datos.login }, body: cuerpo }];
+    fs.writeFileSync(process.env.FALSO_GH_DATOS, JSON.stringify(datos));
+    console.log(`${p.url}#issuecomment-1`);
+    process.exit(0);
+  }
+  if (a[1] === 'merge') { anotar(`FUSION ${repo}#${p.number}: ${a.slice(3).join(' ')}`); process.exit(0); }
+}
+salir(`falso gh: orden no simulada: ${a.join(' ')}`);

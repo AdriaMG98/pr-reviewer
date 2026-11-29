@@ -1,0 +1,35 @@
+{
+  "_doc": "Un bloque por repo (owner/name). ruta: clon local que usa el revisor (no lo toca: crea worktrees temporales). sinCI: true solo si el repo no tiene ningún workflow (entonces cero checks cuenta como verde). planes: carpeta donde buscar el plan que nombra la ficha. alto/medio/bajo: globs (*, **, ?, {a,b}); por fichero manda el más peligroso y lo que no case es medio. dependabotExcluir: globs de manifiestos fuera del carril Dependabot.",
+  "repos": {
+    "your-user/your-repo": {
+      "ruta": "~/code/your-repo",
+      "sinCI": false,
+      "planes": "docs/plans",
+      "alto": [
+        "**/.env*",
+        "**/*.env*",
+        "**/settings*.json",
+        "**/permissions*.json",
+        ".claude/**",
+        ".codex/**",
+        "**/hooks/**",
+        "**/guard-*.{mjs,js,sh,py,ts}",
+        ".github/CODEOWNERS",
+        "revisor-pr/**"
+      ],
+      "medio": [
+        ".github/**",
+        "**/AGENTS.md",
+        "**/CLAUDE.md",
+        "**/SKILL.md",
+        "deploy/**",
+        "**/Dockerfile"
+      ],
+      "bajo": [
+        "docs/**",
+        "**/*.md"
+      ],
+      "dependabotExcluir": []
+    }
+  }
+}

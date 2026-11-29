@@ -1,0 +1,40 @@
+#!/usr/bin/env node
+// `claude` de mentira para la demo y las pruebas: NO es un modelo. Comprueba que el revisor lo llama aislado
+// (solo Read/Grep/Glob, sin settings del repo, sin MCP) y con el diff delimitado como dato, y devuelve un veredicto
+// fijado por reglas simples sobre el prompt. Así la demo enseña lo que hace el script —clasificar, leer la ficha,
+// validar el veredicto contra la tabla, comentar o no— sin gastar cuota.
+import fs from 'node:fs';
+
+const args = process.argv.slice(2);
+const val = (k) => args[args.indexOf(k) + 1];
+const fallar = (msg) => { process.stdout.write(JSON.stringify({ is_error: true, result: msg })); process.exit(1); };
+if (val('--tools') !== 'Read,Grep,Glob') fallar(`herramientas inesperadas: ${val('--tools')}`);
+if (val('--setting-sources') !== 'user' || !args.includes('--strict-mcp-config')) fallar('falta el aislamiento');
+if (process.env.FALSO_CLAUDE_LOG) fs.appendFileSync(process.env.FALSO_CLAUDE_LOG, `${JSON.stringify(args)}\n`);
+
+const prompt = fs.readFileSync(0, 'utf8');
+const nonce = /<<<DIFF-([0-9a-f]+) /.exec(prompt)?.[1];
+if (!nonce || !prompt.includes(`>>>FIN-DIFF-${nonce}`)) fallar('el diff no va delimitado con nonce');
+const diff = prompt.slice(prompt.indexOf(`<<<DIFF-${nonce}`), prompt.indexOf(`>>>FIN-DIFF-${nonce}`));
+const pr = Number(/PR #(\d+)/.exec(prompt)?.[1]);
+const ids = /\(([CD]\d+(?:, [CD]\d+)*)\)/.exec(prompt.slice(prompt.indexOf('## Cómo juzgar')))[1].split(', ');
+const sinEncargo = prompt.includes('ficha completa)?: **no**');
+
+const fila = (criterio, cumple, evidencia) => ({ criterio, cumple, evidencia });
+let tabla = ids.map((c) => (sinEncargo && ['C1', 'C2', 'C3'].includes(c) ? fila(c, 'n/a', 'sin ficha') : fila(c, 'sí', 'visto en el diff')));
+let veredicto = sinEncargo ? 'SIN_ENCARGO' : 'APROBADO';
+let resumen = sinEncargo ? 'La PR no dice qué se pidió; el código en sí no tiene fallos evidentes.' : 'Hace lo que pide la ficha y los tests cubren el caso de la recarga.';
+if (/^\+.*API_KEY\s*=\s*"/m.test(diff)) {
+  tabla = tabla.map((f) => (f.criterio === 'C5' ? fila('C5', 'no', 'src/pagos.js:2 deja una clave escrita en el código') : f));
+  veredicto = 'BLOQUEADO';
+  resumen = 'Conecta la pasarela, pero deja una clave escrita en el código.';
+}
+if (ids[0] === 'D1') resumen = 'Parche de seguridad pequeño: solo toca el manifiesto y el lock, y cierra la alerta abierta.';
+// Con FALSO_CLAUDE_INCOHERENTE=<n>, en esa PR el «modelo» contradice su propia tabla: el script debe descartarlo.
+if (pr === Number(process.env.FALSO_CLAUDE_INCOHERENTE)) {
+  tabla = tabla.map((f) => (f.criterio === 'C4' ? fila('C4', 'no', 'el bucle no termina si la lista está vacía') : f));
+  veredicto = 'APROBADO';
+  resumen = 'Todo bien.';
+}
+const texto = `Revisado.\n\`\`\`json\n${JSON.stringify({ veredicto, resumen, tabla }, null, 2)}\n\`\`\``;
+process.stdout.write(JSON.stringify({ result: texto, total_cost_usd: 0, is_error: false }));

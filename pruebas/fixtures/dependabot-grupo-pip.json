@@ -1,0 +1,7 @@
+{
+  "title": "build(deps): bump the pip group across 1 directory with 3 updates",
+  "body": "Bumps the pip group with 3 updates in the /servicios/nlp directory: [build-tools](https://example.com/build-tools), [tensorlib](https://example.com/tensorlib) and [tokenizers-lite](https://example.com/tokenizers-lite).\n\nUpdates `build-tools` from 61.0.0 to 70.2.0\n<details><summary>Changelog</summary><p>Drops old Python versions.</p></details>\n\nUpdates `tensorlib` from 1.4.0+cpu to 1.9.3+cpu\nUpdates `tokenizers-lite` from 0.13.2 to 1.0.0\n",
+  "files": [
+    "servicios/nlp/requirements.txt"
+  ]
+}

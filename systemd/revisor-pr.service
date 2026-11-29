@@ -1,0 +1,14 @@
+[Unit]
+Description=Revisa las PR abiertas con revisor-pr (comenta, no fusiona)
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+# %h = tu HOME. Ajusta las rutas si clonaste en otro sitio o si node/claude viven en otra carpeta.
+Environment=PATH=%h/.local/bin:/usr/local/bin:/usr/bin:/bin
+Environment=REVISOR_PR_CONFIG=%h/.config/revisor-pr/config.json
+ExecStart=/usr/bin/env node %h/.pr-reviewer/revisor-pr.mjs --publicar
+# Cada PR tiene su propio tope de 20 min; una pasada puede llevar varias.
+TimeoutStartSec=2h
+Nice=10

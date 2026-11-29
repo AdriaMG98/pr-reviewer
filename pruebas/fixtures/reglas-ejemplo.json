@@ -1,0 +1,6 @@
+{
+  "_doc": "Reglas de un repo inventado (acme/tienda) para las pruebas de clasificar.",
+  "alto": ["**/.env*", "**/*.env*", "**/settings*.json", ".claude/**", "**/hooks/**", "**/guard-*.{mjs,js,sh}", "revisor-pr/**"],
+  "medio": [".github/**", "**/AGENTS.md", "**/CLAUDE.md", "deploy/**"],
+  "bajo": ["docs/**", "**/*.md"]
+}

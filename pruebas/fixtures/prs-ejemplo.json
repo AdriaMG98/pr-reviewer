@@ -1,0 +1,12 @@
+[
+  { "pr": 1, "titulo": "Docs del carrito", "ficheros": ["docs/carrito.md", "README.md"], "esperado": "bajo" },
+  { "pr": 2, "titulo": "Carrito persistente", "ficheros": ["src/carrito.js", "src/carrito.test.js", "README.md"], "esperado": "medio" },
+  { "pr": 3, "titulo": "Guardia de push", "ficheros": ["tools/hooks/guard-push.mjs", "docs/guardias.md"], "esperado": "alto" },
+  { "pr": 4, "titulo": "CI con caché", "ficheros": [".github/workflows/ci.yml"], "esperado": "medio" },
+  { "pr": 5, "titulo": "Permisos del agente", "ficheros": [".claude/settings.json"], "esperado": "alto" },
+  { "pr": 6, "titulo": "Plantilla de entorno", "ficheros": ["config/produccion.env.example"], "esperado": "alto" },
+  { "pr": 7, "titulo": "Instrucciones del agente", "ficheros": ["AGENTS.md", "src/api/AGENTS.md"], "esperado": "medio" },
+  { "pr": 8, "titulo": "Despliegue", "ficheros": ["deploy/caddy.md", "deploy/provision.sh"], "esperado": "medio" },
+  { "pr": 9, "titulo": "Criterios del revisor", "ficheros": ["revisor-pr/criterios.md"], "esperado": "alto" },
+  { "pr": 10, "titulo": "Fichero raro", "ficheros": ["assets/logo.xyz"], "esperado": "medio" }
+]

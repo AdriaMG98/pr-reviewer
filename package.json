@@ -1,0 +1,12 @@
+{
+  "name": "pr-reviewer",
+  "version": "1.0.0",
+  "description": "Revisor de pull requests con claude -p contra una ficha de encargo, en seco por defecto.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Adrià Martínez",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test pruebas/*.test.mjs"
+  }
+}
